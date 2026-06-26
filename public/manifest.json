@@ -1,0 +1,24 @@
+{
+  "short_name": "UNIVERSAL",
+  "name": "UNIVERSAL Sys Warehouse",
+  "description": "Universal Ombor Tizimi va Skaner - real vaqt rejimida boshqarish",
+  "icons": [
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./",
+  "background_color": "#0f172a",
+  "theme_color": "#10b981",
+  "display": "standalone",
+  "orientation": "any"
+}

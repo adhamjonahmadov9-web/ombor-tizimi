@@ -1,0 +1,6 @@
+{
+  "name": "Universal Ombor Tizimi",
+  "description": "Kiyim-kechak, elektronika, furnitura va matolar uchun professional ombor boshqaruvi tizimi.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product Item",
+      "description": "Ombordagi mahsulot va uning xususiyatlari.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "subcategory": { "type": "string" },
+        "quantity": { "type": "number" },
+        "unit": { "type": "string" },
+        "price": { "type": "number" },
+        "barcode": { "type": "string" },
+        "color": { "type": "string" },
+        "minLimit": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "status": { "type": "string" },
+        "lastOperatorEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "quantity", "unit", "ownerId"]
+    },
+    "Transaction": {
+      "title": "Stock Transaction",
+      "description": "Ombor harakati (Kirim yoki Chiqim).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "productCategory": { "type": "string" },
+        "type": { "type": "string" },
+        "quantity": { "type": "number" },
+        "price": { "type": "number" },
+        "discount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "ownerId": { "type": "string" },
+        "operatorEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "type", "quantity", "price", "ownerId"]
+    },
+    "UserSettings": {
+      "title": "User Global Settings",
+      "description": "Foydalanuvchi sozlamalari, valyuta kursi ma'lumotlari.",
+      "type": "object",
+      "properties": {
+        "usdRate": { "type": "number" },
+        "usdRateSource": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "notifyEmail": { "type": "string" },
+        "notifyPhone": { "type": "string" },
+        "notifyByEmail": { "type": "boolean" },
+        "notifyByPhone": { "type": "boolean" }
+      }
+    },
+    "NotificationLog": {
+      "title": "Notification Delivery Log",
+      "description": "Email va SMS orqali yuborilgan zaxira ogohlantirish xabarlari logi.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "minLimit": { "type": "number" },
+        "type": { "type": "string", "enum": ["email", "sms"] },
+        "recipient": { "type": "string" },
+        "status": { "type": "string", "enum": ["sent", "failed", "simulated"] },
+        "error": { "type": "string" },
+        "message": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "productName", "type", "recipient", "status", "ownerId"]
+    }
+  },
+  "firestore": {
+    "/products": {
+      "schema": "Product",
+      "description": "Mahsulotlar."
+    },
+    "/transactions": {
+      "schema": "Transaction",
+      "description": "Kirim-chiqim tarixi."
+    },
+    "/settings": {
+      "schema": "UserSettings",
+      "description": "Valyuta sozlamalari va bildirishnoma afzalliklari."
+    },
+    "/notification_logs": {
+      "schema": "NotificationLog",
+      "description": "Email va SMS orqali yuborilgan bildirishnomalar logi."
+    }
+  }
+}

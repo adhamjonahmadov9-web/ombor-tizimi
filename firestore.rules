@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // 1. Master Deny-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProduct(data) {
+      return (!('name' in data) || (data.name is string && data.name.size() > 0 && data.name.size() <= 1000))
+        && (!('category' in data) || data.category == null || data.category is string)
+        && (!('subcategory' in data) || data.subcategory == null || data.subcategory is string)
+        && (!('quantity' in data) || data.quantity == null || data.quantity is number || data.quantity is string)
+        && (!('unit' in data) || data.unit == null || data.unit is string)
+        && (!('price' in data) || data.price == null || data.price is number || data.price is string)
+        && (!('status' in data) || data.status == null || data.status in ['active', 'deleted'])
+        && (!('lastOperatorEmail' in data) || data.lastOperatorEmail == null || data.lastOperatorEmail is string)
+        && (!('ownerId' in data) || data.ownerId == null || data.ownerId == request.auth.uid)
+        && (!('imageUrl' in data) || data.imageUrl == null || data.imageUrl is string)
+        && (!('barcode' in data) || data.barcode == null || data.barcode is string)
+        && (!('color' in data) || data.color == null || data.color is string)
+        && (!('minLimit' in data) || data.minLimit == null || data.minLimit is number || data.minLimit is string);
+    }
+
+    // --- Products Collection ---
+    match /products/{productId} {
+      // Allow read for authenticated users
+      allow read: if isSignedIn() && (!('ownerId' in resource.data) || resource.data.ownerId == request.auth.uid);
+      
+      // Allow creation with strict validation
+      allow create: if isSignedIn() 
+        && isValidProduct(incoming())
+        && (!('createdAt' in incoming()) || incoming().createdAt == request.time || incoming().createdAt is timestamp)
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time || incoming().updatedAt is timestamp);
+
+      // Allow updates with partitioned logic
+      allow update: if isSignedIn()
+        && (!('ownerId' in existing()) || existing().ownerId == request.auth.uid)
+        && (!('ownerId' in incoming()) || incoming().ownerId == request.auth.uid)
+        && isValidProduct(incoming())
+        && (!('createdAt' in existing()) || !('createdAt' in incoming()) || incoming().createdAt == existing().createdAt)
+        && (!('updatedAt' in incoming()) || incoming().updatedAt == request.time || incoming().updatedAt is timestamp)
+        && (
+          // Action: Status Change (soft-delete/restore)
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt', 'lastOperatorEmail']) ||
+          // Action: General Edit
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'subcategory', 'quantity', 'unit', 'price', 'imageUrl', 'color', 'barcode', 'minLimit', 'updatedAt', 'lastOperatorEmail']) ||
+          // Action: Quick Stock Change
+          incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt', 'lastOperatorEmail']) ||
+          // Action: Image Update
+          incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'updatedAt', 'lastOperatorEmail']) ||
+          // Action: Min Limit Update
+          incoming().diff(existing()).affectedKeys().hasOnly(['minLimit', 'updatedAt', 'lastOperatorEmail']) ||
+          // Action: Barcode Update
+          incoming().diff(existing()).affectedKeys().hasOnly(['barcode', 'updatedAt', 'lastOperatorEmail']) ||
+          // Action: Color Update
+          incoming().diff(existing()).affectedKeys().hasOnly(['color', 'updatedAt', 'lastOperatorEmail'])
+        );
+
+      // Allow permanent delete
+      allow delete: if isSignedIn() && (!('ownerId' in existing()) || existing().ownerId == request.auth.uid);
+    }
+
+    // --- Transactions Collection ---
+    match /transactions/{id} {
+      allow read: if isSignedIn() && (!('ownerId' in resource.data) || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() 
+        && incoming().ownerId == request.auth.uid
+        && incoming().type in ['kirim', 'chiqim']
+        && incoming().createdAt == request.time
+        && incoming().operatorEmail is string;
+      allow delete: if isSignedIn();
+    }
+
+    // --- Settings Collection ---
+    match /settings/{userId} {
+      allow read, write: if isSignedIn() && userId == request.auth.uid;
+    }
+
+    // --- Notification Logs Collection ---
+    match /notification_logs/{id} {
+      allow read, delete: if isSignedIn() && (!('ownerId' in resource.data) || resource.data.ownerId == request.auth.uid);
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid;
+    }
+  }
+}
