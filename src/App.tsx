@@ -1878,10 +1878,6 @@ export default function App() {
   });
   
   // --- Notification Prefs & Logs States ---
-  const [emailEnabled, setEmailEnabled] = useState(false);
-  const [emailAddress, setEmailAddress] = useState('');
-  const [smsEnabled, setSmsEnabled] = useState(false);
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [notificationLogs, setNotificationLogs] = useState<any[]>([]);
   const [isNotificationPrefsModalOpen, setIsNotificationPrefsModalOpen] = useState(false);
   const [isSavingPrefs, setIsSavingPrefs] = useState(false);
